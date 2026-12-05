@@ -25,7 +25,7 @@ import io.github.sspanak.tt9.ime.TraditionalT9;
 public final class SwipeT9SymbolPopup {
 	static final String[] PUNCTUATION = {
 		"?", ",", ";", ":", "'", "\"", "„", "“",
-		"‚", "‘", "-", "–", "…", "(", ")", "¡",
+		".", "!", "-", "–", "…", "(", ")", "¡",
 	};
 
 	/** v0.2.13: first tab in number mode. */
