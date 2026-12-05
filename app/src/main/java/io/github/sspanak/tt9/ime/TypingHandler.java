@@ -593,6 +593,38 @@ public abstract class TypingHandler extends KeyPadHandler {
 		return true;
 	}
 
+	/**
+	 * v0.2.21 space bar (letter mode): accept the word, type one space and show
+	 * next-word predictions instead of the symbol list of the old 0 key.
+	 * @return false when not in predictive mode, so the normal 0 key handling runs.
+	 */
+	public boolean swipeT9Space() {
+		if (shouldBeOff() || mLanguage == null || !InputModeKind.isPredictive(mInputMode)) return false;
+		suggestionOps.cancelDelayedAccept();
+		joinNextSwipeWord = false;
+		lowercaseNextJoinedPart = false;
+		swipeT9LastWasPunctuation = false;
+		String lastWord = null;
+		if (mInputMode.getSequenceLength() > 0) {
+			lastWord = suggestionOps.acceptIncomplete();
+			if (!lastWord.isEmpty()) {
+				onSwipeT9WordAccepted(lastWord);
+				mInputMode.onAcceptSuggestion(lastWord);
+			} else {
+				lastWord = null;
+			}
+		} else if (suggestionOps.containsOnlyGuesses()) {
+			suggestionOps.clear();
+		}
+		textField.setText(" ");
+		String[] surrounding = textField.getSurroundingStringForAutoAssistance(settings, mInputMode);
+		mInputMode.determineNextWordTextCase(surrounding[0], -1);
+		updateShiftState(surrounding[0], false, false);
+		mindReader.setContext(mInputMode, mLanguage, surrounding, lastWord);
+		guessNextWord(surrounding, lastWord);
+		return true;
+	}
+
 	/** v0.2.10: overridden to note the accepted word in the swipe log. */
 	protected void onSwipeT9WordAccepted(String word) {}
 

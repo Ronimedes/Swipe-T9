@@ -55,6 +55,10 @@ public class SoftKeyNumber0Long extends SoftKeyNumber0 {
 		if (isUnified() && tt9.isInputModeNumeric()) {
 			return tt9.onText(" ", false);
 		}
+		if (isUnified() && tt9.swipeT9Space()) {
+			vibrate(Vibration.getReleaseVibration());
+			return true;
+		}
 		return super.handleRelease();
 	}
 
