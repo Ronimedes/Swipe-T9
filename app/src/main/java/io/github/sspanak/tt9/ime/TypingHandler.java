@@ -361,6 +361,7 @@ public abstract class TypingHandler extends KeyPadHandler {
 	 * @return boolean
 	 */
 	protected boolean onNumber(int key, boolean hold, int repeat) {
+		swipeT9LastWasPunctuation = false;
 		pendingSwipeDrawing = null;
 		eraseSwipeWordOnBackspace = false;
 		suggestionOps.cancelDelayedAccept();
@@ -468,6 +469,7 @@ public abstract class TypingHandler extends KeyPadHandler {
 		mInputMode.onAcceptSuggestion(text);
 		textField.setText(text);
 		surroundingChars[0] += text;
+		swipeT9LastWasPunctuation = isSwipeT9Punctuation(text);
 		surroundingChars = autoCorrectSpace(text, surroundingChars, true, -1);
 		if (spacedEmoji && !surroundingChars[0].endsWith(" ")
 			&& (surroundingChars[1].isEmpty() || !Character.isWhitespace(surroundingChars[1].charAt(0)))) {
@@ -495,11 +497,21 @@ public abstract class TypingHandler extends KeyPadHandler {
 	 * bracket/quote. Editing the previous word (backspace, suggestion bar) is unaffected,
 	 * because this only runs when a new swipe arrives.
 	 */
+	/** v0.2.20: set when punctuation was the last thing typed, so the next swiped word gets a space. */
+	protected boolean swipeT9LastWasPunctuation = false;
+	private String lastAcceptedBeforeSwipe = null;
+
+	protected static boolean isSwipeT9Punctuation(String text) {
+		if (text == null || text.isEmpty()) return false;
+		return ".,;:!?…".indexOf(text.charAt(text.length() - 1)) >= 0;
+	}
+
 	protected void prepareSwipeT9WordStart() {
 		if (shouldBeOff() || mLanguage == null) return;
 		suggestionOps.cancelDelayedAccept();
 		if (mInputMode.getSequenceLength() > 0) {
 			String lastWord = suggestionOps.acceptIncomplete();
+			lastAcceptedBeforeSwipe = lastWord;
 			if (!lastWord.isEmpty()) {
 				onSwipeT9WordAccepted(lastWord);
 				mInputMode.onAcceptSuggestion(lastWord);
@@ -513,11 +525,17 @@ public abstract class TypingHandler extends KeyPadHandler {
 			return;
 		}
 		String before = textField.getStringBeforeCursor(1);
+		final boolean afterPunctuation = swipeT9LastWasPunctuation || isSwipeT9Punctuation(lastAcceptedBeforeSwipe);
+		swipeT9LastWasPunctuation = false;
+		lastAcceptedBeforeSwipe = null;
 		if (!before.isEmpty()) {
 			char c = before.charAt(before.length() - 1);
 			if (!Character.isWhitespace(c) && "([{„\"'‚«»¿¡-/".indexOf(c) < 0) {
 				textField.setText(" ");
 			}
+		} else if (afterPunctuation) {
+			// v0.2.20: some apps (browsers) report the just-typed comma too late
+			textField.setText(" ");
 		}
 		String[] surrounding = textField.getSurroundingStringForAutoAssistance(settings, mInputMode);
 		mInputMode.determineNextWordTextCase(surrounding[0], -1);
@@ -548,6 +566,8 @@ public abstract class TypingHandler extends KeyPadHandler {
 		String[] surrounding = textField.getSurroundingStringForAutoAssistance(settings, mInputMode);
 		mInputMode.determineNextWordTextCase(surrounding[0], -1);
 		updateShiftState(surrounding[0], false, false);
+		// v0.2.20: show next-word predictions after a finished swipe word
+		guessNextWord(surrounding, word);
 		return true;
 	}
 
