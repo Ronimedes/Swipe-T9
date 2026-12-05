@@ -567,7 +567,7 @@ public abstract class TypingHandler extends KeyPadHandler {
 		mInputMode.determineNextWordTextCase(surrounding[0], -1);
 		updateShiftState(surrounding[0], false, false);
 		// v0.2.20: show next-word predictions after a finished swipe word
-		guessNextWord(surrounding, word);
+		guessNextWord(swipeT9ContextAfterSpace(surrounding, word), word);
 		return true;
 	}
 
@@ -620,9 +620,26 @@ public abstract class TypingHandler extends KeyPadHandler {
 		String[] surrounding = textField.getSurroundingStringForAutoAssistance(settings, mInputMode);
 		mInputMode.determineNextWordTextCase(surrounding[0], -1);
 		updateShiftState(surrounding[0], false, false);
-		mindReader.setContext(mInputMode, mLanguage, surrounding, lastWord);
-		guessNextWord(surrounding, lastWord);
+		String[] context = swipeT9ContextAfterSpace(surrounding, lastWord);
+		mindReader.setContext(mInputMode, mLanguage, context, lastWord);
+		guessNextWord(context, lastWord);
 		return true;
+	}
+
+	/**
+	 * v0.2.22: some apps report the just-typed word and space too late. Build the text before the
+	 * cursor ourselves, so that next-word prediction sees "... word " and does not give up.
+	 */
+	protected String[] swipeT9ContextAfterSpace(String[] surrounding, String lastWord) {
+		String before = surrounding[0] == null ? "" : surrounding[0];
+		if (!before.endsWith(" ")) {
+			String trimmed = before.replaceAll("\\s+$", "");
+			if (lastWord != null && !lastWord.isEmpty() && !trimmed.endsWith(lastWord)) {
+				trimmed = trimmed.isEmpty() ? lastWord : trimmed + " " + lastWord;
+			}
+			before = trimmed + " ";
+		}
+		return new String[] { before, surrounding.length > 1 && surrounding[1] != null ? surrounding[1] : "" };
 	}
 
 	/** v0.2.10: overridden to note the accepted word in the swipe log. */
