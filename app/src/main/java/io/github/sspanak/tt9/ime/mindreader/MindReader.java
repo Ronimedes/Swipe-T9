@@ -279,7 +279,7 @@ public class MindReader {
 			final String prefix = sentenceSeparator != null ? sentenceSeparator : "";
 			final NgramsFile ngramsFile = new NgramsFile(context, context.getAssets(), language);
 
-			if (settings == null || settings.areMindReaderFactoryNgramsImported(language, ngramsFile.getRevision())) {
+			if (settings == null || settings.areMindReaderFactoryNgramsImported(language, ngramsFile.getRevision() + "-swt9b")) {
 				Logger.d(LOG_TAG, "Factory N-grams for " + language.getName() + " are up-to-date. Import stopped after: " + Timer.stop(TIMER_TAG) + " ms");
 				return;
 			}
@@ -303,7 +303,7 @@ public class MindReader {
 			}
 
 			if (imported) {
-				settings.setMindReaderFactoryNgramsRevision(language, ngramsFile.getRevision());
+				settings.setMindReaderFactoryNgramsRevision(language, ngramsFile.getRevision() + "-swt9b");
 			}
 
 			clearContextSync();
@@ -499,6 +499,11 @@ public class MindReader {
 		dictionary.addAll(wordContext.language, wordContext.tokenize(dictionary));
 		if (saveContext && wordContext.shouldAutoSave(inputMode)) {
 			ngrams.add(wordContext.toNgram(dictionary));
+			// Swipe-T9 v0.2.24: also save the shorter endings ("das ist", "wir das ist"),
+			// so that mid-sentence context finds them, not only whole sentence beginnings.
+			for (int n = wordContext.tokenCount() - 1; n >= 2; n--) {
+				ngrams.add(wordContext.toNgram(dictionary, n));
+			}
 		}
 	}
 

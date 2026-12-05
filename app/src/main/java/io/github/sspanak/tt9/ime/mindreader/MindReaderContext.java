@@ -112,6 +112,22 @@ class MindReaderContext {
 	}
 
 
+	/** Swipe-T9 v0.2.24: number of tokens in the current context. */
+	int tokenCount() {
+		return tokens.length;
+	}
+
+
+	/** Swipe-T9 v0.2.24: the last {@code size} tokens as an N-gram (for saving shorter variants). */
+	MindReaderNgram toNgram(@NonNull MindReaderDictionary dictionary, int size) {
+		final int[] ids = dictionary.getIndices(tokens);
+		final int n = Math.max(0, Math.min(size, ids.length));
+		final int[] part = new int[n];
+		System.arraycopy(ids, ids.length - n, part, 0, n);
+		return new MindReaderNgram(language, part);
+	}
+
+
 	/**
 	 * Similar to toNgram(), but the resulting N-gram will be truncated to maximum context length - 1.
 	 * This way, comparing "endingNgram.complete" to "before" of all other N-grams will give us the next
