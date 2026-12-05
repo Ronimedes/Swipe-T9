@@ -142,21 +142,26 @@ public class MindReaderNgramList {
 			return new LinkedHashSet<>();
 		}
 
-		final MindReaderNgram currentNgram = current.toEndingNgram(dictionary);
+		final MindReaderNgram fullNgram = current.toEndingNgram(dictionary);
 		final LinkedHashSet<Integer> results = new LinkedHashSet<>(limit);
 
-		if (!currentNgram.isValid) {
-			return results;
-		}
-
-		// We want to show more recent first, so we loop from the end to the beginning.
-		for (int i = size - 1; i >= 0; i--) {
-			if (currentNgram.complete == before[i]) {
-				results.add(next[i]);
+		// Swipe-T9 v0.2.23: longest context first, then fall back to shorter ones
+		// ("ich habe heute" -> "habe heute" -> "heute"), so mid-sentence guesses still appear.
+		for (int n = fullNgram.size; n >= 1 && results.size() < limit; n--) {
+			final MindReaderNgram currentNgram = n == fullNgram.size ? fullNgram : current.toEndingNgram(dictionary, n);
+			if (!currentNgram.isValid) {
+				continue;
 			}
 
-			if (results.size() >= limit) {
-				break;
+			// We want to show more recent first, so we loop from the end to the beginning.
+			for (int i = size - 1; i >= 0; i--) {
+				if (currentNgram.complete == before[i]) {
+					results.add(next[i]);
+				}
+
+				if (results.size() >= limit) {
+					break;
+				}
 			}
 		}
 

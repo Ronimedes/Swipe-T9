@@ -621,7 +621,6 @@ public abstract class TypingHandler extends KeyPadHandler {
 		mInputMode.determineNextWordTextCase(surrounding[0], -1);
 		updateShiftState(surrounding[0], false, false);
 		String[] context = swipeT9ContextAfterSpace(surrounding, lastWord);
-		mindReader.setContext(mInputMode, mLanguage, context, lastWord);
 		guessNextWord(context, lastWord);
 		return true;
 	}

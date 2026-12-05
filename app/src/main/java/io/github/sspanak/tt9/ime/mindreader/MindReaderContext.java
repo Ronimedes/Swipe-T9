@@ -132,6 +132,19 @@ class MindReaderContext {
 	}
 
 
+	/** Swipe-T9 v0.2.23: the last {@code size} tokens only, for shorter-context fallback. */
+	MindReaderNgram toEndingNgram(@NonNull MindReaderDictionary dictionary, int size) {
+		if (tokens.length == 0 || size <= 0) {
+			return new MindReaderNgram(language, new int[0]);
+		}
+		final int[] dictionaryIds = dictionary.getIndices(tokens);
+		final int nGramSize = Math.max(1, Math.min(Math.min(tokens.length, MAX_TOKENS - 1), size));
+		final int[] ngramTokens = new int[nGramSize];
+		System.arraycopy(dictionaryIds, dictionaryIds.length - nGramSize, ngramTokens, 0, nGramSize);
+		return new MindReaderNgram(language, ngramTokens);
+	}
+
+
 	boolean isEmpty() {
 		return raw.length() == 0;
 	}
