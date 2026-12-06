@@ -598,6 +598,9 @@ public class TraditionalT9 extends PremiumHandler {
 			return true;
 		}
 		if (!feedingSwipeDigits) {
+			// v0.2.26: a typed key ends the old swipe; its word list must not come back later
+			// (typing "Hall" + 6 showed the 5-key list "Stück, zurück ..." of an older swipe).
+			swipeExtraWords = null;
 			correctableSwipeLogId = -1;
 			boolean startNewWord = swipedWordOpen && key >= 2 && key <= 9 && !hold;
 			swipedWordOpen = false;
