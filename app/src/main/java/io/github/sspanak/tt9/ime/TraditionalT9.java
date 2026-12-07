@@ -502,7 +502,62 @@ public class TraditionalT9 extends PremiumHandler {
         for (String s : suggestions) {
             if (s != null && !containsIgnoreCase(merged, s)) merged.add(s);
         }
+        if (textCase != InputMode.CASE_CAPITALIZE && textCase != InputMode.CASE_UPPER) {
+            applySwipeT9NounCase(merged, suggestions);
+        }
         return merged;
+    }
+
+    /** v0.2.27: words that usually come right before a noun ("das Essen", "vielen Dank"). */
+    private static final java.util.Set<String> SWIPE_NOUN_BEFORE = new java.util.HashSet<>(java.util.Arrays.asList(
+        "der", "die", "das", "den", "dem", "des", "ein", "eine", "einen", "einem", "einer", "eines",
+        "kein", "keine", "keinen", "keinem", "keiner", "keines", "zum", "zur", "beim", "im", "am", "vom", "ins", "ans",
+        "mein", "meine", "meinen", "meinem", "meiner", "dein", "deine", "deinen", "deinem", "deiner",
+        "sein", "seine", "seinen", "seinem", "seiner", "unser", "unsere", "unseren", "unserem", "euer", "eure",
+        "dieser", "diese", "diesen", "diesem", "dieses", "jeder", "jede", "jeden", "jedem", "jedes",
+        "vielen", "lieben", "liebe", "herzlichen", "besten", "schönen", "guten", "gute", "frohe", "frohes"
+    ));
+
+    /** v0.2.27: words that usually come right before a verb or adjective ("wir essen", "zu laufen"). */
+    private static final java.util.Set<String> SWIPE_VERB_BEFORE = new java.util.HashSet<>(java.util.Arrays.asList(
+        "ich", "du", "er", "es", "wir", "man", "zu", "nicht", "kann", "muss", "will", "soll", "darf", "mag",
+        "können", "müssen", "wollen", "sollen", "dürfen", "sehr", "so", "ganz", "auch"
+    ));
+
+    /**
+     * v0.2.27: a word that exists in both forms (essen/Essen, dank/Dank, morgen/Morgen) is offered in the form
+     * that fits the word before it. Words that only exist in one form keep their dictionary spelling.
+     */
+    private void applySwipeT9NounCase(ArrayList<String> merged, ArrayList<String> sameSequence) {
+        if (merged.isEmpty() || mLanguage == null || !"de".equals(mLanguage.getLocale().getLanguage())) return;
+        String before = textField == null ? "" : textField.getStringBeforeCursor(60);
+        if (before == null) return;
+        int len = mInputMode.getSequenceLength();
+        if (before.length() >= len) before = before.substring(0, before.length() - len);
+        String[] parts = before.trim().split("\\s+");
+        if (parts.length == 0) return;
+        String prev = parts[parts.length - 1].replaceAll("[^\\p{L}]", "").toLowerCase(java.util.Locale.GERMAN);
+        boolean noun = SWIPE_NOUN_BEFORE.contains(prev);
+        boolean verb = !noun && SWIPE_VERB_BEFORE.contains(prev);
+        if (!noun && !verb) return;
+        for (int i = 0; i < merged.size(); i++) {
+            String w = merged.get(i);
+            if (w == null || w.length() < 2) continue;
+            String lower = w.substring(0, 1).toLowerCase(java.util.Locale.GERMAN) + w.substring(1);
+            String upper = w.substring(0, 1).toUpperCase(java.util.Locale.GERMAN) + w.substring(1);
+            if (lower.equals(upper)) continue;
+            boolean hasLower = merged.contains(lower) || sameSequence.contains(lower);
+            boolean hasUpper = merged.contains(upper) || sameSequence.contains(upper);
+            if (!hasLower || !hasUpper) continue;
+            String wanted = noun ? upper : lower;
+            if (w.equals(wanted)) continue;
+            merged.remove(wanted);
+            int k = merged.indexOf(w);
+            if (k < 0) continue;
+            merged.set(k, wanted);
+            merged.add(k + 1, w);
+            i = k + 1;
+        }
     }
 
     private static boolean containsIgnoreCase(ArrayList<String> list, String word) {

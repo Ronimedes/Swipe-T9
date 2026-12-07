@@ -564,6 +564,8 @@ public abstract class TypingHandler extends KeyPadHandler {
 		lowercaseNextJoinedPart = false;
 		textField.setText(" ");
 		String[] surrounding = textField.getSurroundingStringForAutoAssistance(settings, mInputMode);
+		// v0.2.27: a Shift press belonged to the finished word ("Dank"), not to the next one.
+		mInputMode.determineNextWordTextCase(surrounding[0], -1);
 		mInputMode.determineNextWordTextCase(surrounding[0], -1);
 		updateShiftState(surrounding[0], false, false);
 		// v0.2.20: show next-word predictions after a finished swipe word
@@ -618,6 +620,8 @@ public abstract class TypingHandler extends KeyPadHandler {
 		}
 		textField.setText(" ");
 		String[] surrounding = textField.getSurroundingStringForAutoAssistance(settings, mInputMode);
+		// v0.2.27: a Shift press belonged to the finished word ("Dank"), not to the next one.
+		mInputMode.determineNextWordTextCase(surrounding[0], -1);
 		mInputMode.determineNextWordTextCase(surrounding[0], -1);
 		updateShiftState(surrounding[0], false, false);
 		String[] context = swipeT9ContextAfterSpace(surrounding, lastWord);
