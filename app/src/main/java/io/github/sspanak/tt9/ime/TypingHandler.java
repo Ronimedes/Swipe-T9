@@ -548,6 +548,13 @@ public abstract class TypingHandler extends KeyPadHandler {
 	 * @return false when nothing is being typed, so the arrows keep moving the cursor.
 	 */
 	public boolean finishSwipeT9Word(boolean joinNext) {
+		// v0.2.27: in ABC mode the arrow accepts the letter, so the same key can be used again ("De").
+		if (!shouldBeOff() && mInputMode != null && InputModeKind.isABC(mInputMode) && !suggestionOps.isEmpty()) {
+			String letter = suggestionOps.acceptIncomplete();
+			if (!letter.isEmpty()) mInputMode.onAcceptSuggestion(letter);
+			mInputMode.reset();
+			return true;
+		}
 		if (shouldBeOff() || !InputModeKind.isPredictive(mInputMode) || mInputMode.getSequenceLength() <= 0) {
 			return false;
 		}

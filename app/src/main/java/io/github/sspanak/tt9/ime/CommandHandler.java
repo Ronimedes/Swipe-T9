@@ -207,7 +207,18 @@ abstract public class CommandHandler extends TextEditingHandler {
 		int currentSuggestionIndex = suggestionOps.getCurrentIndex();
 		currentSuggestionIndex = suggestionOps.containsStem() ? currentSuggestionIndex - 1 : currentSuggestionIndex;
 
-		suggestionOps.set(mInputMode.getSuggestions(), currentSuggestionIndex, mInputMode.containsGeneratedSuggestions());
+		// v0.2.27: keep the swipe words (e.g. "dank") and the selected word when Shift is pressed.
+		java.util.ArrayList<String> recased = mInputMode.getSuggestions();
+		if (this instanceof TraditionalT9) {
+			recased = ((TraditionalT9) this).mergeSwipeT9Extras(recased);
+			for (int i = 0; i < recased.size(); i++) {
+				if (recased.get(i) != null && recased.get(i).equalsIgnoreCase(currentWord)) {
+					currentSuggestionIndex = i;
+					break;
+				}
+			}
+		}
+		suggestionOps.set(recased, currentSuggestionIndex, mInputMode.containsGeneratedSuggestions());
 
 		if (InputModeKind.isRecomposing(mInputMode)) {
 			appHacks.setComposingTextPartsWithHighlightedJoining(mInputMode.getWordStem() + suggestionOps.getCurrent(), mInputMode.getRecomposingSuffix());
