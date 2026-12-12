@@ -552,7 +552,7 @@ public class TraditionalT9 extends PremiumHandler {
         bar.postDelayed(() -> bar.setForeground(old), 250);
     }
 
- ("das Essen", "vielen Dank"). */
+    /** v0.2.27: words that usually come right before a noun ("das Essen", "vielen Dank"). */
     private static final java.util.Set<String> SWIPE_NOUN_BEFORE = new java.util.HashSet<>(java.util.Arrays.asList(
         "der", "die", "das", "den", "dem", "des", "ein", "eine", "einen", "einem", "einer", "eines",
         "kein", "keine", "keinen", "keinem", "keiner", "keines", "zum", "zur", "beim", "im", "am", "vom", "ins", "ans",
