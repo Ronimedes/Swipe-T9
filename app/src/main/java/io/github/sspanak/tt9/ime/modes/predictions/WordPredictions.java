@@ -96,9 +96,21 @@ public class WordPredictions extends Predictions {
 	 * they will be generated based on the "inputWord". After the word list is compiled, it notifies the
 	 * external handler it is now possible to use it with "getList()".
 	 */
+	private volatile boolean noDictionaryMatch = false;
+
+	/** Swipe-T9 v0.2.28: true when the last loaded key sequence has no dictionary word at all. */
+	public boolean hasNoDictionaryMatch() {
+		return noDictionaryMatch;
+	}
+
+
 	protected void onDbWords(ArrayList<String> dbWords, boolean isRetryAllowed) {
 		// only the first round matters, the second one is just for getting the letters for a given key
 		areThereDbWords = !dbWords.isEmpty() && isRetryAllowed;
+		// Swipe-T9 v0.2.28: remember when the dictionary has nothing for a typed letter sequence
+		if (isRetryAllowed) {
+			noDictionaryMatch = dbWords.isEmpty() && stem.isEmpty() && digitSequence.length() > 1 && digitSequence.matches("[2-9]+");
+		}
 
 		// If there were no database words for ",a", try getting the letters only (e.g. "a", "b", "c").
 		// We do this to display them in the correct order.

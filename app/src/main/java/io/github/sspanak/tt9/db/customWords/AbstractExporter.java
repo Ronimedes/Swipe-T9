@@ -25,6 +25,11 @@ public abstract class AbstractExporter extends AbstractFileProcessor {
 	private String outputFile;
 
 
+	/** Swipe-T9 v0.2.28: the exported file, for sharing (Android 10+). */
+	@androidx.annotation.Nullable protected static volatile Uri lastExportUri = null;
+	@androidx.annotation.Nullable public static Uri getLastExportUri() { return lastExportUri; }
+
+
 	private void writeAndroid10(Activity activity) throws Exception {
 		final String fileName = generateFileName();
 		outputFile = getOutputDir() + File.pathSeparator + fileName;
@@ -49,6 +54,7 @@ public abstract class AbstractExporter extends AbstractFileProcessor {
 				}
 				stream.write(getFileContents(activity));
 			}
+			lastExportUri = uri;
 		} catch (IOException e) {
 			if (uri != null) {
 				resolver.delete(uri, null, null);

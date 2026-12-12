@@ -55,6 +55,23 @@ public abstract class TypingHandler extends KeyPadHandler {
 	private boolean lowercaseNextJoinedPart = false;
 	// v0.2.12: set by ▶ in the suggestion bar: the next swiped word is glued on without a space.
 	private boolean joinNextSwipeWord = false;
+	/** v0.2.28: a word was glued with → / ▶; offer to add the compound to the dictionary. */
+	protected boolean swipeT9CompoundPending = false;
+	private int swipeT9CompoundJoins = 0;
+
+	/** v0.2.28: → / ▶ on a finished compound opens "add word" for it. */
+	protected boolean swipeT9AddPendingCompound() {
+		if (!swipeT9CompoundPending || shouldBeOff() || !InputModeKind.isPredictive(mInputMode)
+			|| mInputMode.getSequenceLength() > 0) {
+			return false;
+		}
+		swipeT9CompoundPending = false;
+		swipeT9CompoundJoins = 0;
+		joinNextSwipeWord = false;
+		CmdAddWord command = new CmdAddWord();
+		if (!command.isAvailable(getFinalContext())) return false;
+		return command.run(getFinalContext());
+	}
 	// Backspace directly after a swipe should delete that swiped word, not
 	// shorten its digit sequence and unexpectedly show a longer candidate.
 	private boolean eraseSwipeWordOnBackspace = false;
@@ -117,7 +134,9 @@ public abstract class TypingHandler extends KeyPadHandler {
 		if (mainView == null || mainView.getView() == null) return;
 		TextView chip = mainView.getView().findViewById(R.id.swipe_t9_abc_word);
 		if (chip == null) return;
-		if (!settings.isMainLayoutNumpad() || !InputModeKind.isABC(mInputMode)
+		final boolean compound = swipeT9CompoundPending && InputModeKind.isPredictive(mInputMode)
+			&& mInputMode.getSequenceLength() == 0;
+		if (!settings.isMainLayoutNumpad() || !(InputModeKind.isABC(mInputMode) || compound)
 			|| mLanguage == null || shouldBeOff() || !inputType.isText()) {
 			chip.setVisibility(View.GONE);
 			return;
@@ -524,6 +543,8 @@ public abstract class TypingHandler extends KeyPadHandler {
 			mInputMode.setTextCase(InputMode.CASE_LOWER);
 			return;
 		}
+		swipeT9CompoundPending = false;
+		swipeT9CompoundJoins = 0;
 		String before = textField.getStringBeforeCursor(1);
 		final boolean afterPunctuation = swipeT9LastWasPunctuation || isSwipeT9Punctuation(lastAcceptedBeforeSwipe);
 		swipeT9LastWasPunctuation = false;
@@ -548,6 +569,9 @@ public abstract class TypingHandler extends KeyPadHandler {
 	 * @return false when nothing is being typed, so the arrows keep moving the cursor.
 	 */
 	public boolean finishSwipeT9Word(boolean joinNext) {
+		if (joinNext && swipeT9AddPendingCompound()) {
+			return true;
+		}
 		if (shouldBeOff() || !InputModeKind.isPredictive(mInputMode) || mInputMode.getSequenceLength() <= 0) {
 			return false;
 		}
@@ -606,6 +630,8 @@ public abstract class TypingHandler extends KeyPadHandler {
 		joinNextSwipeWord = false;
 		lowercaseNextJoinedPart = false;
 		swipeT9LastWasPunctuation = false;
+		swipeT9CompoundPending = false;
+		swipeT9CompoundJoins = 0;
 		String lastWord = null;
 		if (mInputMode.getSequenceLength() > 0) {
 			lastWord = suggestionOps.acceptIncomplete();
@@ -654,6 +680,9 @@ public abstract class TypingHandler extends KeyPadHandler {
 	 * The next T9 sequence can therefore continue a compound word.
 	 */
 	public boolean onJoinWithoutSpace() {
+		if (swipeT9AddPendingCompound()) {
+			return true;
+		}
 		// v0.2.27: in ABC mode the join key accepts the letter, so the same key can be used again ("De").
 		if (!shouldBeOff() && mInputMode != null && InputModeKind.isABC(mInputMode) && !suggestionOps.isEmpty()) {
 			suggestionOps.cancelDelayedAccept();
@@ -677,6 +706,11 @@ public abstract class TypingHandler extends KeyPadHandler {
 
 		mInputMode.onAcceptSuggestion(word);
 		lowercaseNextJoinedPart = true;
+		joinNextSwipeWord = true;
+		// v0.2.28: only a second part makes a compound ("Eiffel" → "turm")
+		swipeT9CompoundJoins++;
+		swipeT9CompoundPending = swipeT9CompoundJoins >= 2;
+		refreshSwipeT9AbcWord();
 		mInputMode.setTextCase(InputMode.CASE_LOWER);
 		mindReader.clearContext();
 		resetKeyRepeat();

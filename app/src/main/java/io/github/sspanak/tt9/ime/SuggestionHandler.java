@@ -192,6 +192,12 @@ abstract public class SuggestionHandler extends TypingHandler {
 			surroundingText = onAcceptPreviousSuggestion();
 		}
 
+		// Swipe-T9 v0.2.28: no dictionary word for the typed keys -> refuse the last key instead of adding letter salad
+		if (this instanceof TraditionalT9 && ((TraditionalT9) this).swipeT9RejectUnknownKey()) {
+			if (onComplete != null) onComplete.run();
+			return;
+		}
+
 		ArrayList<String> suggestions = mInputMode.getSuggestions();
         if (this instanceof TraditionalT9) {
             suggestions = ((TraditionalT9) this).mergeSwipeT9Extras(suggestions);

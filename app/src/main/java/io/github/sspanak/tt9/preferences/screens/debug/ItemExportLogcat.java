@@ -24,6 +24,27 @@ public class ItemExportLogcat extends ItemExportAbstract {
 		return getProcessor().setIncludeSystemLogs(activity.getSettings().getEnableSystemLogs()).run(activity);
 	}
 
+	/** Swipe-T9 v0.2.28: tell where the file is and offer to share it. */
+	private void showShareDialog(String outputFile) {
+		final android.net.Uri uri = io.github.sspanak.tt9.db.customWords.AbstractExporter.getLastExportUri();
+		final String name = outputFile.replace(java.io.File.pathSeparator, "/").replace("Documents/", "Dokumente/");
+		android.app.AlertDialog.Builder b = new android.app.AlertDialog.Builder(activity)
+			.setTitle("Protokoll gespeichert")
+			.setMessage("Die Textdatei liegt im Ordner:\n" + name)
+			.setNegativeButton("OK", null);
+		if (uri != null) {
+			b.setPositiveButton("Teilen", (d, w) -> {
+				android.content.Intent send = new android.content.Intent(android.content.Intent.ACTION_SEND)
+					.setType("text/plain")
+					.putExtra(android.content.Intent.EXTRA_STREAM, uri)
+					.addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION);
+				activity.startActivity(android.content.Intent.createChooser(send, "Protokoll teilen"));
+			});
+		}
+		b.show();
+	}
+
+
 	@Override
 	protected void onFinishProcessing(String outputFile) {
 		activity.runOnUiThread(() -> {
@@ -33,7 +54,8 @@ public class ItemExportLogcat extends ItemExportAbstract {
 			if (outputFile == null) {
 				item.setSummary("Export failed");
 			} else {
-				item.setSummary("Logs exported to: " + outputFile);
+				item.setSummary("Gespeichert: " + outputFile);
+				showShareDialog(outputFile);
 			}
 		});
 	}

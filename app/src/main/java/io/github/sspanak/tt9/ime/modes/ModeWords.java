@@ -61,6 +61,13 @@ class ModeWords extends ModeCheonjiin {
 	}
 
 
+	/** Swipe-T9 v0.2.28 */
+	public boolean hasNoDictionaryMatch() {
+		return predictions instanceof io.github.sspanak.tt9.ime.modes.predictions.WordPredictions
+			&& ((io.github.sspanak.tt9.ime.modes.predictions.WordPredictions) predictions).hasNoDictionaryMatch();
+	}
+
+
 	@Override
 	public boolean onBackspace() {
 		isCursorDirectionForward = false;

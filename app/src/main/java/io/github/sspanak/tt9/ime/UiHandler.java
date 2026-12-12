@@ -51,7 +51,9 @@ abstract class UiHandler extends AbstractHandler {
 		}
 
 		setInputField(getCurrentInputEditorInfo());
-		return isMainViewShown = shouldBeVisible();
+		isMainViewShown = shouldBeVisible();
+		android.util.Log.i("tt9/SwipeT9", "Android fragt: Tastatur zeigen? -> " + isMainViewShown);
+		return isMainViewShown;
 	}
 
 

@@ -80,6 +80,7 @@ public class TraditionalT9 extends PremiumHandler {
 
 	@Override
 	public void onStartInput(EditorInfo inputField, boolean restarting) {
+		android.util.Log.i("tt9/SwipeT9", "Feld geöffnet: " + (inputField == null ? "?" : inputField.packageName + " typ=" + inputField.inputType) + " restart=" + restarting);
 		Logger.i(
 			LOG_TAG,
 			"===> Start Up; packageName: " + inputField.packageName + " inputType: " + inputField.inputType + " actionId: " + inputField.actionId + " imeOptions: " + inputField.imeOptions + " privateImeOptions: " + inputField.privateImeOptions + " extras: " + inputField.extras
@@ -90,17 +91,33 @@ public class TraditionalT9 extends PremiumHandler {
 
 	@Override
 	public void onStartInputView(EditorInfo inputField, boolean restarting) {
+		android.util.Log.i("tt9/SwipeT9", "Tastatur soll erscheinen: " + (inputField == null ? "?" : inputField.packageName) + " restart=" + restarting);
 		onStart(inputField, restarting);
 	}
 
 
 	@Override
 	public void onFinishInputView(boolean finishingInput) {
+		android.util.Log.i("tt9/SwipeT9", "Tastatur ausgeblendet, Feld beendet=" + finishingInput);
 		super.onFinishInputView(finishingInput);
 		io.github.sspanak.tt9.ui.main.keys.SwipeT9SymbolPopup.dismiss();
 		io.github.sspanak.tt9.ui.main.keys.SwipeT9WordMenu.dismiss();
 		io.github.sspanak.tt9.ui.main.keys.SwipeT9EmojiPopup.dismiss();
 		onFinishTyping(finishingInput);
+	}
+
+
+	@Override
+	public void onWindowShown() {
+		super.onWindowShown();
+		android.util.Log.i("tt9/SwipeT9", "Tastaturfenster sichtbar");
+	}
+
+
+	@Override
+	public void onWindowHidden() {
+		super.onWindowHidden();
+		android.util.Log.i("tt9/SwipeT9", "Tastaturfenster verborgen");
 	}
 
 
@@ -508,7 +525,34 @@ public class TraditionalT9 extends PremiumHandler {
         return merged;
     }
 
-    /** v0.2.27: words that usually come right before a noun ("das Essen", "vielen Dank"). */
+    /**
+     * v0.2.28: when no dictionary word matches the typed keys, the last key is not taken.
+     * The word stays at the last matching state; a short vibration and a red flash tell the user.
+     */
+    boolean swipeT9RejectUnknownKey() {
+        if (feedingSwipeDigits || swipeExtraWords != null || !InputModeKind.isPredictive(mInputMode)) return false;
+        if (!(mInputMode instanceof io.github.sspanak.tt9.ime.modes.ModeWords)) return false;
+        if (!((io.github.sspanak.tt9.ime.modes.ModeWords) mInputMode).hasNoDictionaryMatch()) return false;
+        if (mInputMode.getSequenceLength() < 2) return false;
+        if (!mInputMode.onBackspace()) return false;
+        swipeT9SignalRejected();
+        getSuggestions(0, null, null);
+        return true;
+    }
+
+    private void swipeT9SignalRejected() {
+        if (mainView == null || mainView.getView() == null) return;
+        final android.view.View root = mainView.getView();
+        root.performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS,
+            android.view.HapticFeedbackConstants.FLAG_IGNORE_VIEW_SETTING);
+        final android.view.View bar = root.findViewById(io.github.sspanak.tt9.R.id.status_bar_container);
+        if (bar == null) return;
+        final android.graphics.drawable.Drawable old = bar.getForeground();
+        bar.setForeground(new android.graphics.drawable.ColorDrawable(0x66E53935));
+        bar.postDelayed(() -> bar.setForeground(old), 250);
+    }
+
+ ("das Essen", "vielen Dank"). */
     private static final java.util.Set<String> SWIPE_NOUN_BEFORE = new java.util.HashSet<>(java.util.Arrays.asList(
         "der", "die", "das", "den", "dem", "des", "ein", "eine", "einen", "einem", "einer", "eines",
         "kein", "keine", "keinen", "keinem", "keiner", "keines", "zum", "zur", "beim", "im", "am", "vom", "ins", "ans",
