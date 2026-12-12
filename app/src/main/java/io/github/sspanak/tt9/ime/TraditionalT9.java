@@ -531,8 +531,7 @@ public class TraditionalT9 extends PremiumHandler {
      */
     boolean swipeT9RejectUnknownKey() {
         if (feedingSwipeDigits || swipeExtraWords != null || !InputModeKind.isPredictive(mInputMode)) return false;
-        if (!(mInputMode instanceof io.github.sspanak.tt9.ime.modes.ModeWords)) return false;
-        if (!((io.github.sspanak.tt9.ime.modes.ModeWords) mInputMode).hasNoDictionaryMatch()) return false;
+        if (!mInputMode.hasNoDictionaryMatch()) return false;
         if (mInputMode.getSequenceLength() < 2) return false;
         if (!mInputMode.onBackspace()) return false;
         swipeT9SignalRejected();

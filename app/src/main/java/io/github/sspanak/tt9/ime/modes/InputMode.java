@@ -169,6 +169,8 @@ abstract public class InputMode {
 	abstract public int getId();
 	public boolean containsEmojis() { return containsEmojis; }
 	public boolean containsGeneratedSuggestions() { return false; }
+	/** Swipe-T9 v0.2.28 */
+	public boolean hasNoDictionaryMatch() { return false; }
 
 	public boolean isTyping() { return !digitSequence.isEmpty(); }
 	public int getFirstKey() { return digitSequence.isEmpty() ? -1 : digitSequence.charAt(0) - '0'; }
