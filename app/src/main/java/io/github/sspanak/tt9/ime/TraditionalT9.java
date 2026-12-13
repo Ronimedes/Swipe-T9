@@ -539,6 +539,16 @@ public class TraditionalT9 extends PremiumHandler {
         return true;
     }
 
+    private android.view.View swipeT9FlashBar = null;
+
+    /** v0.2.29: make sure the red flash never stays (e.g. when the view was rebuilt meanwhile). */
+    void swipeT9ClearFlash() {
+        if (swipeT9FlashBar != null) {
+            swipeT9FlashBar.setForeground(null);
+            swipeT9FlashBar = null;
+        }
+    }
+
     private void swipeT9SignalRejected() {
         if (mainView == null || mainView.getView() == null) return;
         final android.view.View root = mainView.getView();
@@ -546,9 +556,9 @@ public class TraditionalT9 extends PremiumHandler {
             android.view.HapticFeedbackConstants.FLAG_IGNORE_VIEW_SETTING);
         final android.view.View bar = root.findViewById(io.github.sspanak.tt9.R.id.status_bar_container);
         if (bar == null) return;
-        final android.graphics.drawable.Drawable old = bar.getForeground();
         bar.setForeground(new android.graphics.drawable.ColorDrawable(0x66E53935));
-        bar.postDelayed(() -> bar.setForeground(old), 250);
+        bar.postDelayed(() -> bar.setForeground(null), 250);
+        swipeT9FlashBar = bar;
     }
 
     /** v0.2.27: words that usually come right before a noun ("das Essen", "vielen Dank"). */
@@ -695,6 +705,7 @@ public class TraditionalT9 extends PremiumHandler {
 		if (InputModeKind.isPredictive(mInputMode) && DictionaryLoader.autoLoad(this, settings, mLanguage)) {
 			return true;
 		}
+		swipeT9ClearFlash();
 		if (!feedingSwipeDigits) {
 			// v0.2.26: a typed key ends the old swipe; its word list must not come back later
 			// (typing "Hall" + 6 showed the 5-key list "Stück, zurück ..." of an older swipe).
