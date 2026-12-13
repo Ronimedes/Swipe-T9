@@ -66,7 +66,7 @@ public class SoftKeyShift extends BaseSoftKeyWithIcons {
 			return 0;
 		}
 
-		final int textCase = tt9 != null ? tt9.getDisplayTextCase() : InputMode.CASE_UNDEFINED;
+		final int textCase = tt9 != null ? tt9.getSwipeT9KeyCase() : InputMode.CASE_UNDEFINED;
 		return switch (textCase) {
 			case InputMode.CASE_CAPITALIZE -> shift.getIconCaps();
 			case InputMode.CASE_UPPER -> shift.getIconUp();

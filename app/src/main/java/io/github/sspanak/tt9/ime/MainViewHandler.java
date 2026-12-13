@@ -249,6 +249,17 @@ abstract public class MainViewHandler extends HotkeyHandler {
 
 
 	/** v0.2.30: the real case of the next word (CASE_DICTIONARY stays separate, unlike getTextCase()). */
+	public int getSwipeT9KeyCase() {
+		// v0.2.32: one source for the Shift icon and the key labels
+		final int raw = mInputMode.getTextCaseRaw();
+		if (raw == InputMode.CASE_UPPER) return InputMode.CASE_UPPER;
+		final String w = getSuggestionOps().getCurrent();
+		if (w != null && !w.isEmpty() && Character.isLetter(w.codePointAt(0))) {
+			return Character.isUpperCase(w.codePointAt(0)) ? InputMode.CASE_CAPITALIZE : InputMode.CASE_LOWER;
+		}
+		return raw == InputMode.CASE_CAPITALIZE ? InputMode.CASE_CAPITALIZE : InputMode.CASE_LOWER;
+	}
+
 	public int getTextCaseRaw() {
 		return mInputMode.getTextCaseRaw();
 	}
