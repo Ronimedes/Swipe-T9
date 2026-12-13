@@ -562,6 +562,14 @@ public abstract class TypingHandler extends KeyPadHandler {
 		mInputMode.determineNextWordTextCase(surrounding[0], -1);
 	}
 
+	private static String swipeT9BeforeAfterSpace(String before, String word) {
+		String b = before == null ? "" : before;
+		if (word != null && !word.isEmpty() && !b.trim().endsWith(word.trim())) {
+			b = b + word;
+		}
+		return b.endsWith(" ") ? b : b + " ";
+	}
+
 	/**
 	 * v0.2.12: the arrows in the suggestion bar finish the current word.
 	 * ▶ (joinNext): no space; the next swiped word is appended directly (Haus ▶ Tür = Haustür).
@@ -589,6 +597,8 @@ public abstract class TypingHandler extends KeyPadHandler {
 		textField.setText(" ");
 		String[] surrounding = textField.getSurroundingStringForAutoAssistance(settings, mInputMode);
 		// v0.2.27: a Shift press belonged to the finished word ("Dank"), not to the next one.
+		// v0.2.31: the field may not report the new text yet -> never treat it as an empty field
+		surrounding[0] = swipeT9BeforeAfterSpace(surrounding[0], word);
 		mInputMode.determineNextWordTextCase(surrounding[0], -1);
 		mInputMode.determineNextWordTextCase(surrounding[0], -1);
 		updateShiftState(surrounding[0], false, false);
@@ -647,6 +657,8 @@ public abstract class TypingHandler extends KeyPadHandler {
 		textField.setText(" ");
 		String[] surrounding = textField.getSurroundingStringForAutoAssistance(settings, mInputMode);
 		// v0.2.27: a Shift press belonged to the finished word ("Dank"), not to the next one.
+		// v0.2.31: the field may not report the new text yet -> never treat it as an empty field
+		surrounding[0] = swipeT9BeforeAfterSpace(surrounding[0], lastWord);
 		mInputMode.determineNextWordTextCase(surrounding[0], -1);
 		mInputMode.determineNextWordTextCase(surrounding[0], -1);
 		updateShiftState(surrounding[0], false, false);
