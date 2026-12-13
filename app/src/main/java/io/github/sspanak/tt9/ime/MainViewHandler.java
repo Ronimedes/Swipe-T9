@@ -248,6 +248,11 @@ abstract public class MainViewHandler extends HotkeyHandler {
 	}
 
 
+	/** v0.2.30: the real case of the next word (CASE_DICTIONARY stays separate, unlike getTextCase()). */
+	public int getTextCaseRaw() {
+		return mInputMode.getTextCaseRaw();
+	}
+
 	public int getTextCase() {
 		return mInputMode.getTextCase();
 	}

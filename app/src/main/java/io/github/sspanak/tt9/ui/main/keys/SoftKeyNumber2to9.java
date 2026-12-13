@@ -132,7 +132,7 @@ public class SoftKeyNumber2to9 extends SoftKeyNumberSwipeable {
 			return "--";
 		} else if (tt9.getTextCase() == InputMode.CASE_UPPER) {
 			return new Text(language, displayChars).toUpperCase();
-		} else if (tt9.getTextCase() == InputMode.CASE_CAPITALIZE) {
+		} else if (tt9.getTextCaseRaw() == InputMode.CASE_CAPITALIZE) {
 			// Swipe-T9 v0.2.29: Shift once -> "Abc", Caps Lock -> "ABC"
 			return new Text(language, displayChars.substring(0, 1)).toUpperCase() + displayChars.substring(1);
 		} else {
