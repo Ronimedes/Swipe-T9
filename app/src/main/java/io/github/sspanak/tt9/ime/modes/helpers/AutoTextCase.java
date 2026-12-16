@@ -147,7 +147,8 @@ public class AutoTextCase {
 		}
 
 		// lowercase also takes priority but not as strict as uppercase
-		if (textFieldTextCase != InputMode.CASE_UNDEFINED && currentTextCase != InputMode.CASE_LOWER) {
+		// v0.2.33: "capitalize sentences" from the field is only a hint; our sentence detection below decides
+		if (textFieldTextCase != InputMode.CASE_UNDEFINED && textFieldTextCase != InputMode.CASE_CAPITALIZE && currentTextCase != InputMode.CASE_LOWER) {
 			return textFieldTextCase;
 		}
 

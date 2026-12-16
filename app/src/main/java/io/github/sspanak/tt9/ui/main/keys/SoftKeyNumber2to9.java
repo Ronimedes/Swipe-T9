@@ -37,7 +37,7 @@ public class SoftKeyNumber2to9 extends SoftKeyNumberSwipeable {
 		// that have upper case letters
 		return
 			tt9 != null
-			&& InputModeKind.isRecomposing(tt9.getInputMode())
+			// v0.2.33: always refresh, so the labels follow the Shift icon
 			&& tt9.getLanguage() != null && tt9.getLanguage().hasUpperCase()
 			&& tt9.getSettings().isMainLayoutLarge();
 	}
